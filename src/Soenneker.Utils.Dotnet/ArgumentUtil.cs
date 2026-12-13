@@ -9,7 +9,7 @@ internal static class ArgumentUtil
     internal static string Run(string path, string? framework, string? configuration, string? verbosity, bool? build, bool? restore, string? urls,
         string? launchProfile, string? environment, IReadOnlyList<string>? applicationArguments)
     {
-        var sb = new PooledStringBuilder();
+        var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("run --project \"");
         sb.Append(path);
@@ -68,7 +68,7 @@ internal static class ArgumentUtil
     internal static string Restore(string path, string? verbosity, string? runtime, string? packages, IReadOnlyList<string>? sources, string? configFile,
         bool disableParallel)
     {
-        var sb = new PooledStringBuilder();
+        var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("restore \"");
         sb.Append(path);
@@ -111,7 +111,7 @@ internal static class ArgumentUtil
     internal static string Build(string path, string? configuration, bool? restore, string? verbosity, string? framework, string? runtime, bool? selfContained,
         string? output, IReadOnlyList<KeyValuePair<string, string?>>? properties)
     {
-        var sb = new PooledStringBuilder();
+        var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("build \"");
         sb.Append(path);
@@ -165,7 +165,7 @@ internal static class ArgumentUtil
     internal static string Test(string path, bool? restore, bool? build, string? configuration, string? verbosity, string? framework, string? filter,
         string? logger, string? resultsDirectory)
     {
-        using var sb = new PooledStringBuilder();
+        using var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("test \"");
         sb.Append(path);
@@ -223,7 +223,7 @@ internal static class ArgumentUtil
         string? framework, string? runtime, bool? includeSymbols, bool? includeSource, bool? serviceable,
         IReadOnlyList<KeyValuePair<string, string?>>? properties)
     {
-        var sb = new PooledStringBuilder();
+        var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("pack \"");
         sb.Append(path);
@@ -289,7 +289,7 @@ internal static class ArgumentUtil
     internal static string AddPackage(string path, string packageId, string? version, bool? restore, string? framework, string? source, bool prerelease,
         string? packageDirectory, bool interactive)
     {
-        using var sb = new PooledStringBuilder();
+        using var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("package add \"");
         sb.Append(packageId);
@@ -339,7 +339,7 @@ internal static class ArgumentUtil
 
     internal static string UpdatePackages(string path, string? verbosity)
     {
-        using var sb = new PooledStringBuilder();
+        using var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("package update --project \"");
         sb.Append(path);
@@ -356,7 +356,7 @@ internal static class ArgumentUtil
 
     internal static string RemovePackage(string path, string packageId, bool? restore)
     {
-        using var sb = new PooledStringBuilder();
+        using var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("package remove \"");
         sb.Append(packageId);
@@ -374,7 +374,7 @@ internal static class ArgumentUtil
 
     internal static string Clean(string path, string? configuration, string? verbosity, string? framework, string? runtime, string? output)
     {
-        using var sb = new PooledStringBuilder();
+        using var sb = new PooledStringBuilder(stackalloc char[256]);
 
         sb.Append("clean \"");
         sb.Append(path);
@@ -417,58 +417,52 @@ internal static class ArgumentUtil
     internal static string ListPackages(string path, bool includeTransitive, bool outdated, bool includePrerelease, bool vulnerable, bool deprecated,
         bool noRestore, string? verbosity, string? framework, bool interactive, string? source)
     {
-        var parts = new List<string>(18)
-        {
-            "package",
-            "list",
-            "--project",
-            $"\"{path}\"",
-            "--format",
-            "json",
-            "--output-version",
-            "1"
-        };
+        using var sb = new PooledStringBuilder(stackalloc char[256]);
+        sb.Append("package list --project \"");
+        sb.Append(path);
+        sb.Append("\" --format json --output-version 1");
 
         if (verbosity.HasContent())
         {
-            parts.Add("--verbosity");
-            parts.Add(verbosity!);
+            sb.Append(" --verbosity ");
+            sb.Append(verbosity);
         }
 
         if (framework.HasContent())
         {
-            parts.Add("--framework");
-            parts.Add(framework!);
+            sb.Append(" --framework ");
+            sb.Append(framework);
         }
 
         if (source.HasContent())
         {
-            parts.Add("--source");
-            parts.Add($"\"{source}\"");
+            sb.Append(" --source \"");
+            sb.Append(source);
+            sb.Append('"');
         }
 
         if (interactive)
-            parts.Add("--interactive");
+            sb.Append(" --interactive");
 
         if (includeTransitive)
-            parts.Add("--include-transitive");
+            sb.Append(" --include-transitive");
 
         if (outdated)
-            parts.Add("--outdated");
+            sb.Append(" --outdated");
 
         if (includePrerelease)
-            parts.Add("--include-prerelease");
+            sb.Append(" --include-prerelease");
 
         if (vulnerable)
-            parts.Add("--vulnerable");
+            sb.Append(" --vulnerable");
 
         if (deprecated)
-            parts.Add("--deprecated");
+            sb.Append(" --deprecated");
 
         if (noRestore)
-            parts.Add("--no-restore");
+            sb.Append(" --no-restore");
 
-        return string.Join(' ', parts);
+        return sb.ToString();
     }
 
     private static void AppendRepeatedOption(ref PooledStringBuilder sb, string option, IReadOnlyList<string>? values)
