@@ -403,21 +403,13 @@ public sealed class DotnetUtil : IDotnetUtil
 
     public async ValueTask<List<string>> GetProjectFiles(string path, CancellationToken cancellationToken)
     {
-        var projectFiles = new List<string>();
-
         if (await _fileUtil.Exists(path, cancellationToken) && path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
-        {
-            projectFiles.Add(path);
-        }
-        else if (await _directoryUtil.Exists(path, cancellationToken))
-        {
-            List<string> files = await _directoryUtil.GetFilesByExtension(path, "csproj", true, cancellationToken)
-                                                     .NoSync();
+            return [path];
 
-            projectFiles.AddRange(files);
-        }
+        if (await _directoryUtil.Exists(path, cancellationToken))
+            return await _directoryUtil.GetFilesByExtension(path, "csproj", true, cancellationToken).NoSync();
 
-        return projectFiles;
+        return [];
     }
 
     private static string JoinOutput(List<string> output)
@@ -430,7 +422,7 @@ public sealed class DotnetUtil : IDotnetUtil
         };
     }
 
-    private static string? FirstNonEmpty(params string?[] values)
+    private static string? FirstNonEmpty(params ReadOnlySpan<string?> values)
     {
         foreach (string? value in values)
         {
