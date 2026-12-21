@@ -66,6 +66,9 @@ public sealed class DotnetUtil : IDotnetUtil
             {
                 if (framework.TopLevelPackages is { Count: > 0 })
                 {
+                    if (direct.Count == 0)
+                        direct.EnsureCapacity(framework.TopLevelPackages.Count);
+
                     foreach (PackageEntry package in framework.TopLevelPackages)
                     {
                         if (package.Id.IsNullOrWhiteSpace())
@@ -78,6 +81,9 @@ public sealed class DotnetUtil : IDotnetUtil
 
                 if (framework.TransitivePackages is { Count: > 0 })
                 {
+                    if (transitive.Count == 0)
+                        transitive.EnsureCapacity(framework.TransitivePackages.Count);
+
                     foreach (PackageEntry package in framework.TransitivePackages)
                     {
                         if (package.Id.HasContent())
@@ -262,10 +268,13 @@ public sealed class DotnetUtil : IDotnetUtil
         {
             foreach (FrameworkReport frameworkReport in project.Frameworks)
             {
-                IReadOnlyList<PackageEntry>? entries = transitive ? frameworkReport.TransitivePackages : frameworkReport.TopLevelPackages;
+                List<PackageEntry>? entries = transitive ? frameworkReport.TransitivePackages : frameworkReport.TopLevelPackages;
 
                 if (entries is not { Count: > 0 })
                     continue;
+
+                if (!outdated && packages.Count == 0)
+                    packages.EnsureCapacity(entries.Count);
 
                 foreach (PackageEntry entry in entries)
                 {
