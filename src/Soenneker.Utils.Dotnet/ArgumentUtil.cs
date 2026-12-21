@@ -470,8 +470,9 @@ internal static class ArgumentUtil
         if (values is not { Count: > 0 })
             return;
 
-        foreach (string value in values)
+        for (int i = 0; i < values.Count; i++)
         {
+            string value = values[i];
             if (value.IsNullOrWhiteSpace())
                 continue;
 
@@ -490,8 +491,9 @@ internal static class ArgumentUtil
 
         var appendedSeparator = false;
 
-        foreach (string argument in arguments)
+        for (int i = 0; i < arguments.Count; i++)
         {
+            string argument = arguments[i];
             if (argument.IsNullOrWhiteSpace())
                 continue;
 
@@ -512,8 +514,9 @@ internal static class ArgumentUtil
         if (properties is not { Count: > 0 })
             return;
 
-        foreach (KeyValuePair<string, string?> property in properties)
+        for (int i = 0; i < properties.Count; i++)
         {
+            KeyValuePair<string, string?> property = properties[i];
             if (property.Key.IsNullOrWhiteSpace())
                 continue;
 
